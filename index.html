@@ -1,711 +1,715 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#211437">
-    <title>MERGE RUSH | 2048 Arcade</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#19132e">
+<title>MERGE RUSH - 2048 Arcade</title>
 
-    <style>
-        * {
-            box-sizing: border-box
-        }
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 22px 14px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: radial-gradient(circle at top, #56328b, #211437 65%);
-            color: #fff;
-            font-family: Arial, sans-serif;
-        }
+body {
+  min-height: 100vh;
+  padding: 22px 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at top, #493078, #19132e 70%);
+  color: white;
+  font-family: Arial, sans-serif;
+}
 
-        button {
-            font: inherit;
-            cursor: pointer;
-            border: 0
-        }
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
 
-        .app {
-            width: min(100%, 460px)
-        }
+.app {
+  width: min(100%, 440px);
+}
 
-        header {
-            text-align: center;
-            margin-bottom: 20px
-        }
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
 
-        h1 {
-            font-size: clamp(34px, 9vw, 48px);
-            margin: 0;
-            font-weight: 1000;
-            letter-spacing: 2px;
-            color: #ffd166;
-            text-shadow: 0 4px #e34e9c;
-        }
+h1 {
+  font-size: clamp(34px, 9vw, 48px);
+  font-weight: 1000;
+  letter-spacing: 2px;
+  color: #ffd166;
+  text-shadow: 0 4px #d94e9b;
+}
 
-        header p {
-            color: #d1c1e9;
-            margin: 8px 0;
-            font-size: 13px
-        }
+header p {
+  color: #c7b9df;
+  margin-top: 7px;
+  font-size: 13px;
+}
 
-        .stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 12px
-        }
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
 
-        .stat {
-            background: #302148;
-            border: 1px solid #ffffff20;
-            border-radius: 14px;
-            padding: 13px;
-            text-align: center;
-        }
+.stat {
+  background: #281e43;
+  border: 1px solid #ffffff20;
+  border-radius: 13px;
+  padding: 12px;
+  text-align: center;
+}
 
-        .stat small {
-            display: block;
-            color: #c7b7df;
-            font-size: 11px
-        }
+.stat small {
+  display: block;
+  color: #bdb1d6;
+  font-size: 11px;
+  text-transform: uppercase;
+}
 
-        .stat strong {
-            display: block;
-            font-size: 24px;
-            margin-top: 5px
-        }
+.stat strong {
+  font-size: 23px;
+  display: block;
+  margin-top: 5px;
+}
 
-        #score {
-            color: #ffd166
-        }
+.board-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 10px;
+  background: #34264f;
+  border-radius: 17px;
+  box-shadow: 0 12px 35px #0005;
+}
 
-        #best {
-            color: #71e8d0
-        }
+.board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 
-        .info {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            background: #302148;
-            padding: 13px;
-            border-radius: 12px;
-            margin-bottom: 13px;
-            font-size: 12px;
-        }
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 
-        .info b {
-            color: #ffd166
-        }
+.cell {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  background: #ffffff12;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(20px, 6vw, 30px);
+  font-weight: 900;
+  color: #30203e;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-        .board-wrap {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1/1;
-            padding: 10px;
-            background: #392751;
-            border-radius: 18px;
-            box-shadow: 0 12px 35px #0005;
-        }
+.cell.filled {
+  animation: appear .15s ease-out;
+}
 
-        .board {
-            width: 100%;
-            height: 100%;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            grid-template-rows: repeat(4, minmax(0, 1fr));
-            gap: 8px;
-        }
+@keyframes appear {
+  from {
+    transform: scale(.85);
+    opacity: .5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 
-        .cell {
-            min-width: 0;
-            min-height: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 11px;
-            background: #ffffff12;
-            font-size: clamp(19px, 6vw, 29px);
-            font-weight: 900;
-            color: #332040;
-            overflow: hidden;
-            user-select: none;
-        }
+.v2 { background: #f8e6bd; }
+.v4 { background: #ffca80; }
+.v8 { background: #ff9877; }
+.v16 { background: #ff719b; }
+.v32 { background: #ed65c5; }
+.v64 { background: #c17af2; color: white; }
+.v128 { background: #8b82f6; color: white; }
+.v256 { background: #5e9cf7; color: white; }
+.v512 { background: #44c8dc; }
+.v1024 { background: #3dd6a2; }
 
-        .cell.filled {
-            animation: appear .15s ease-out
-        }
+.v2048 {
+  background: #ffe45e;
+  color: #452b00;
+  box-shadow: 0 0 20px #ffe45e;
+}
 
-        @keyframes appear {
-            from {
-                transform: scale(.85);
-                opacity: .5
-            }
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 15px;
+}
 
-            to {
-                transform: scale(1);
-                opacity: 1
-            }
-        }
+.action {
+  padding: 14px 8px;
+  border-radius: 12px;
+  background: #7654c9;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
 
-        .v2 {
-            background: #f8e6bd
-        }
+.action.primary {
+  background: linear-gradient(100deg, #fa6599, #f59e0b);
+}
 
-        .v4 {
-            background: #ffca80
-        }
+.action:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
 
-        .v8 {
-            background: #ff9877
-        }
+.help {
+  text-align: center;
+  color: #c5b9d8;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 16px;
+}
 
-        .v16 {
-            background: #ff719b
-        }
+#message {
+  min-height: 25px;
+  text-align: center;
+  color: #ffd166;
+  font-weight: bold;
+  font-size: 14px;
+  margin-top: 12px;
+}
 
-        .v32 {
-            background: #ed65c5
-        }
+.overlay {
+  position: absolute;
+  inset: 10px;
+  z-index: 5;
+  background: #17112df2;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 22px;
+}
 
-        .v64 {
-            background: #bd79f2;
-            color: white
-        }
+.overlay h2 {
+  font-size: clamp(26px, 7vw, 36px);
+  color: #ffd166;
+  margin-bottom: 12px;
+}
 
-        .v128 {
-            background: #8980f5;
-            color: white
-        }
+.overlay p {
+  color: #e1d6f2;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
 
-        .v256 {
-            background: #5799f6;
-            color: white
-        }
+.overlay button {
+  background: linear-gradient(100deg, #fa6599, #f59e0b);
+  color: white;
+  border-radius: 12px;
+  padding: 15px 27px;
+  font-weight: 900;
+  font-size: 15px;
+}
 
-        .v512 {
-            background: #40c8dc
-        }
+.hidden {
+  display: none !important;
+}
 
-        .v1024 {
-            background: #3dd6a2
-        }
+footer {
+  text-align: center;
+  font-size: 11px;
+  color: #9486ae;
+  margin-top: 20px;
+}
 
-        .v2048 {
-            background: linear-gradient(135deg, #fff06a, #ff9e28);
-            color: #492800;
-            box-shadow: 0 0 20px #ffdf4d;
-        }
-
-        .big {
-            background: #ff9b48;
-            color: white
-        }
-
-        .overlay {
-            position: absolute;
-            inset: 10px;
-            z-index: 5;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 20px;
-            border-radius: 12px;
-            background: #211437ed;
-        }
-
-        .overlay h2 {
-            font-size: clamp(27px, 8vw, 38px);
-            margin: 0 0 10px;
-            color: #ffd166
-        }
-
-        .overlay p {
-            font-size: 14px;
-            line-height: 1.6;
-            color: #e1d4f2
-        }
-
-        .overlay button {
-            margin-top: 12px;
-            padding: 15px 27px;
-            border-radius: 12px;
-            background: linear-gradient(100deg, #fa6599, #ff9f28);
-            color: white;
-            font-weight: 900;
-        }
-
-        .hidden {
-            display: none !important
-        }
-
-        .controls {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 13px
-        }
-
-        .action {
-            padding: 14px 8px;
-            border-radius: 12px;
-            font-weight: 800;
-            color: white;
-            background: #7654c9;
-        }
-
-        .action.primary {
-            background: linear-gradient(100deg, #fa6599, #f59e0b)
-        }
-
-        .action:disabled {
-            opacity: .4;
-            cursor: not-allowed
-        }
-
-        #message {
-            text-align: center;
-            min-height: 24px;
-            margin-top: 13px;
-            color: #ffd166;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .help {
-            text-align: center;
-            color: #c5b5dd;
-            font-size: 12px;
-            line-height: 1.7
-        }
-
-        footer {
-            text-align: center;
-            font-size: 11px;
-            color: #9988b5;
-            margin-top: 20px
-        }
-
-        @media(max-width:360px) {
-            body {
-                padding: 12px 9px
-            }
-
-            .board-wrap {
-                padding: 7px
-            }
-
-            .board {
-                gap: 6px
-            }
-
-            .cell {
-                border-radius: 8px
-            }
-
-            .info {
-                font-size: 11px
-            }
-        }
-    </style>
+@media(max-width:360px) {
+  body { padding: 12px; }
+  .board { gap: 6px; }
+  .board-wrap { padding: 8px; }
+  .cell { border-radius: 7px; }
+}
+</style>
 </head>
 
 <body>
-    <main class="app">
-
-        <header>
-            <h1>MERGE RUSH</h1>
-            <p>COLOR CLASH · THE 2048 ARCADE CHALLENGE</p>
-        </header>
-
-        <section class="stats">
-            <div class="stat">
-                <small>YOUR SCORE</small>
-                <strong id="score">0</strong>
-            </div>
-            <div class="stat">
-                <small>PERSONAL BEST</small>
-                <strong id="best">0</strong>
-            </div>
-        </section>
-
-        <div class="info">
-            <span>⚡ Combo: <b id="combo">x1.0</b></span>
-            <span>💥 Merges: <b id="merges">0</b></span>
-            <span>🏆 Target: <b>2048</b></span>
-        </div>
-
-        <div class="board-wrap">
-            <div class="board" id="board"></div>
-
-            <div class="overlay" id="overlay">
-                <h2 id="overlayTitle">READY?</h2>
-                <p id="overlayText">
-                    Merge matching numbers and reach 2048 to win!<br>
-                    Build combos and use your Color Burst wisely.
-                </p>
-                <button id="overlayButton">START GAME</button>
-            </div>
-        </div>
-
-        <div class="controls">
-            <button class="action" id="burst" disabled>💥 COLOR BURST (0)</button>
-            <button class="action primary" id="pause">Ⅱ PAUSE</button>
-        </div>
-
-        <div id="message">Your journey to 2048 starts here!</div>
-
-        <p class="help">
-            Use arrow keys or WASD on PC.<br>
-            Swipe in any direction on your mobile.<br>
-            Three merges charge your Color Burst!
-        </p>
-
-        <footer>MERGE RUSH · THINK FAST · MERGE SMART · REACH 2048</footer>
-    </main>
-
-    <script>
-        (() => {
-            "use strict";
-
-            const $ = id => document.getElementById(id);
-            const SIZE = 4;
-            const TARGET = 2048;
-
-            let board = [];
-            let score = 0;
-            let best = 0;
-            let merges = 0;
-            let streak = 0;
-            let burst = 0;
-            let mergesForBurst = 0;
-            let active = false;
-            let paused = false;
-            let lastTouch = null;
-
-            try {
-                best = Number(localStorage.getItem("mergeRushBest")) || 0;
-            } catch (e) { best = 0 }
-
-            function emptyBoard() {
-                return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
-            }
-
-            function randomEmpty() {
-                const spots = [];
-                for (let r = 0; r < SIZE; r++) {
-                    for (let c = 0; c < SIZE; c++) {
-                        if (board[r][c] === 0) spots.push([r, c]);
-                    }
-                }
-                if (!spots.length) return false;
-                const [r, c] = spots[Math.floor(Math.random() * spots.length)];
-                board[r][c] = Math.random() < 0.9 ? 2 : 4;
-                return true;
-            }
-
-            function multiplier() {
-                return 1 + Math.min(Math.max(streak - 1, 0), 4) * 0.25;
-            }
-
-            function render() {
-                $("board").innerHTML = "";
-
-                for (let r = 0; r < SIZE; r++) {
-                    for (let c = 0; c < SIZE; c++) {
-                        const value = board[r][c];
-                        const cell = document.createElement("div");
-
-                        cell.className = "cell";
-                        if (value) {
-                            cell.textContent = value;
-                            cell.classList.add("filled");
-                            cell.classList.add(value <= 2048 ? "v" + value : "big");
-                        }
-
-                        $("board").appendChild(cell);
-                    }
-                }
-
-                $("score").textContent = score.toLocaleString();
-                $("best").textContent = best.toLocaleString();
-                $("combo").textContent = "x" + multiplier().toFixed(1);
-                $("merges").textContent = merges;
-                $("burst").textContent = "💥 COLOR BURST (" + burst + ")";
-                $("burst").disabled = !active || paused || burst === 0;
-            }
-
-            function addScore(value) {
-                score += Math.round(value * multiplier());
-
-                if (score > best) {
-                    best = score;
-                    try {
-                        localStorage.setItem("mergeRushBest", best);
-                    } catch (e) { }
-                }
-            }
-
-            function moveLine(line) {
-                const values = line.filter(v => v !== 0);
-                const result = [];
-                let merged = false;
-
-                for (let i = 0; i < values.length; i++) {
-                    if (values[i] === values[i + 1]) {
-                        const newValue = values[i] * 2;
-                        result.push(newValue);
-                        addScore(newValue);
-
-                        merges++;
-                        mergesForBurst++;
-                        merged = true;
-
-                        if (mergesForBurst >= 3) {
-                            burst++;
-                            mergesForBurst -= 3;
-                        }
-                        i++;
-                    } else {
-                        result.push(values[i]);
-                    }
-                }
-
-                while (result.length < SIZE) result.push(0);
-
-                return { line: result, merged };
-            }
-
-            function move(direction) {
-                if (!active || paused) return;
-
-                const before = JSON.stringify(board);
-                let anyMerge = false;
-                let reachedTarget = false;
-
-                for (let i = 0; i < SIZE; i++) {
-                    const coords = [];
-
-                    for (let j = 0; j < SIZE; j++) {
-                        if (direction === "left") coords.push([i, j]);
-                        if (direction === "right") coords.push([i, SIZE - 1 - j]);
-                        if (direction === "up") coords.push([j, i]);
-                        if (direction === "down") coords.push([SIZE - 1 - j, i]);
-                    }
-
-                    const values = coords.map(([r, c]) => board[r][c]);
-                    const result = moveLine(values);
-
-                    if (result.merged) anyMerge = true;
-
-                    coords.forEach(([r, c], k) => {
-                        board[r][c] = result.line[k];
-                        if (board[r][c] === TARGET) reachedTarget = true;
-                    });
-                }
-
-                if (JSON.stringify(board) === before) return;
-
-                if (anyMerge) {
-                    streak++;
-                    $("message").textContent = streak >= 3 ?
-                        "⚡ COMBO FEVER! AMAZING MERGING!" : "Nice merge! Keep going!";
-                } else {
-                    streak = 0;
-                    $("message").textContent = "Find a matching number!";
-                }
-
-                render();
-
-                if (reachedTarget) {
-                    finishGame(true);
-                    return;
-                }
-
-                randomEmpty();
-                render();
-
-                if (!hasMoves()) {
-                    finishGame(false);
-                }
-            }
-
-            function hasMoves() {
-                for (let r = 0; r < SIZE; r++) {
-                    for (let c = 0; c < SIZE; c++) {
-                        if (board[r][c] === 0) return true;
-
-                        if (c < SIZE - 1 && board[r][c] === board[r][c + 1]) return true;
-                        if (r < SIZE - 1 && board[r][c] === board[r + 1][c]) return true;
-                    }
-                }
-                return false;
-            }
-
-            function clearSmallest() {
-                if (!active || paused || burst <= 0) return;
-
-                let smallest = Infinity;
-                let spot = null;
-
-                for (let r = 0; r < SIZE; r++) {
-                    for (let c = 0; c < SIZE; c++) {
-                        const value = board[r][c];
-                        if (value > 0 && value < smallest) {
-                            smallest = value;
-                            spot = [r, c];
-                        }
-                    }
-                }
-
-                if (!spot) return;
-
-                board[spot[0]][spot[1]] = 0;
-                burst--;
-
-                streak = 0;
-                $("message").textContent = "💥 COLOR BURST! " + smallest + " CLEARED!";
-                render();
-            }
-
-            function showOverlay(title, message, buttonText, callback) {
-                $("overlayTitle").textContent = title;
-                $("overlayText").innerHTML = message;
-                $("overlayButton").textContent = buttonText;
-                $("overlay").classList.remove("hidden");
-
-                $("overlayButton").onclick = callback;
-            }
-
-            function finishGame(won) {
-                active = false;
-                paused = false;
-
-                if (won) {
-                    $("message").textContent = "🏆 YOU REACHED 2048!";
-                    showOverlay(
-                        "YOU WIN! 🏆",
-                        "Amazing work! You created the 2048 tile!<br><br>Your score: <b>" + score.toLocaleString() + "</b><br>Personal best: <b>" + best.toLocaleString() + "</b>",
-                        "PLAY AGAIN",
-                        startGame
-                    );
-                } else {
-                    $("message").textContent = "No more valid moves!";
-                    showOverlay(
-                        "GAME OVER!",
-                        "The board is full and no merges remain.<br><br>Your score: <b>" + score.toLocaleString() + "</b><br>Personal best: <b>" + best.toLocaleString() + "</b>",
-                        "TRY AGAIN",
-                        startGame
-                    );
-                }
-
-                render();
-                $("pause").textContent = "Ⅱ PAUSE";
-            }
-
-            function startGame() {
-                board = emptyBoard();
-                score = 0;
-                merges = 0;
-                streak = 0;
-                burst = 0;
-                mergesForBurst = 0;
-                active = true;
-                paused = false;
-
-                randomEmpty();
-                randomEmpty();
-
-                $("overlay").classList.add("hidden");
-                $("pause").textContent = "Ⅱ PAUSE";
-                $("message").textContent = "Game started! Reach 2048!";
-                render();
-            }
-
-            function togglePause() {
-                if (!active) return;
-
-                paused = !paused;
-
-                if (paused) {
-                    $("pause").textContent = "▶ RESUME";
-
-                    showOverlay(
-                        "PAUSED",
-                        "Your game is waiting. Take your time!",
-                        "RESUME GAME",
-                        () => {
-                            paused = false;
-                            $("overlay").classList.add("hidden");
-                            $("pause").textContent = "Ⅱ PAUSE";
-                            render();
-                        }
-                    );
-                } else {
-                    paused = false;
-                    $("overlay").classList.add("hidden");
-                    $("pause").textContent = "Ⅱ PAUSE";
-                    render();
-                }
-            }
-
-            function handleSwipeStart(e) {
-                lastTouch = { x: e.clientX, y: e.clientY };
-            }
-
-            function handleSwipeEnd(e) {
-                if (!lastTouch) return;
-
-                const dx = e.clientX - lastTouch.x;
-                const dy = e.clientY - lastTouch.y;
-                lastTouch = null;
-
-                if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
-
-                if (Math.abs(dx) > Math.abs(dy)) {
-                    move(dx > 0 ? "right" : "left");
-                } else {
-                    move(dy > 0 ? "down" : "up");
-                }
-            }
-
-            document.addEventListener("keydown", e => {
-                const keys = {
-                    ArrowLeft: "left", a: "left", A: "left",
-                    ArrowRight: "right", d: "right", D: "right",
-                    ArrowUp: "up", w: "up", W: "up",
-                    ArrowDown: "down", s: "down", S: "down"
-                };
-
-                if (keys[e.key]) {
-                    e.preventDefault();
-                    move(keys[e.key]);
-                }
-
-                if (e.key === "Escape") togglePause();
-            });
-
-            $("board").addEventListener("pointerdown", handleSwipeStart);
-            $("board").addEventListener("pointerup", handleSwipeEnd);
-            $("board").addEventListener("pointercancel", () => lastTouch = null);
-
-            $("overlayButton").addEventListener("click", startGame);
-            $("burst").addEventListener("click", clearSmallest);
-            $("pause").addEventListener("click", togglePause);
-
-            render();
-
-        })();
-    </script>
+
+<main class="app">
+
+<header>
+  <h1>MERGE RUSH</h1>
+  <p>COLOR CLASH · THE 2048 ARCADE</p>
+</header>
+
+<section class="stats">
+  <div class="stat">
+    <small>Score</small>
+    <strong id="score">0</strong>
+  </div>
+
+  <div class="stat">
+    <small>Best Score</small>
+    <strong id="best">0</strong>
+  </div>
+</section>
+
+<div class="board-wrap">
+
+  <div class="board" id="board"></div>
+
+  <div class="overlay" id="overlay">
+    <h2 id="overlayTitle">READY?</h2>
+    <p id="overlayText">
+      Merge matching number tiles.<br>
+      Reach 2048 to win the game!
+    </p>
+    <button id="overlayButton">START GAME</button>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button class="action" id="undo">↶ UNDO</button>
+  <button class="action primary" id="restart">↻ RESTART</button>
+</div>
+
+<p class="help">
+  Use arrow keys or WASD on your computer.<br>
+  Swipe up, down, left or right on your mobile.<br>
+  Merge matching numbers to reach 2048!
+</p>
+
+<div id="message">Ready to become the 2048 champion?</div>
+
+<footer>MERGE RUSH · THINK FAST · MERGE BIG · WIN!</footer>
+
+</main>
+
+<script>
+(() => {
+
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  const SIZE = 4;
+  const TARGET = 2048;
+
+  let board = [];
+  let score = 0;
+  let best = 0;
+  let active = false;
+  let won = false;
+  let previousState = null;
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let activePointer = null;
+
+  const boardEl = $("board");
+
+  try {
+    best = Number(localStorage.getItem("mergeRushBest")) || 0;
+  } catch (e) {
+    best = 0;
+  }
+
+  $("best").textContent = best;
+
+  function emptyBoard() {
+    return Array.from(
+      { length: SIZE },
+      () => Array(SIZE).fill(0)
+    );
+  }
+
+  function saveState() {
+    previousState = {
+      board: board.map(row => [...row]),
+      score: score
+    };
+  }
+
+  function randomTile() {
+
+    const empty = [];
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (board[r][c] === 0) {
+          empty.push([r, c]);
+        }
+      }
+    }
+
+    if (empty.length === 0) return;
+
+    const [r, c] =
+      empty[Math.floor(Math.random() * empty.length)];
+
+    board[r][c] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function render() {
+
+    boardEl.innerHTML = "";
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+
+        const value = board[r][c];
+
+        const cell = document.createElement("div");
+        cell.className = "cell";
+
+        if (value) {
+
+          cell.classList.add("filled");
+          cell.textContent = value;
+
+          if (value <= TARGET) {
+            cell.classList.add("v" + value);
+          } else {
+            cell.classList.add("v2048");
+          }
+        }
+
+        boardEl.appendChild(cell);
+      }
+    }
+
+    $("score").textContent = score.toLocaleString();
+    $("best").textContent = best.toLocaleString();
+
+    $("undo").disabled = !previousState || !active;
+  }
+
+  function updateBest() {
+
+    if (score > best) {
+
+      best = score;
+
+      try {
+        localStorage.setItem("mergeRushBest", best);
+      } catch (e) {}
+    }
+  }
+
+  function moveLine(line) {
+
+    const values = line.filter(v => v !== 0);
+    const result = [];
+
+    let gained = 0;
+
+    for (let i = 0; i < values.length; i++) {
+
+      if (values[i] === values[i + 1]) {
+
+        const merged = values[i] * 2;
+
+        result.push(merged);
+        gained += merged;
+
+        i++;
+
+      } else {
+        result.push(values[i]);
+      }
+    }
+
+    while (result.length < SIZE) {
+      result.push(0);
+    }
+
+    return {
+      line: result,
+      gained: gained
+    };
+  }
+
+  function move(direction) {
+
+    if (!active || won) return;
+
+    const before = JSON.stringify(board);
+
+    saveState();
+
+    let gained = 0;
+
+    for (let i = 0; i < SIZE; i++) {
+
+      const positions = [];
+
+      for (let j = 0; j < SIZE; j++) {
+
+        if (direction === "left") {
+          positions.push([i, j]);
+        }
+
+        if (direction === "right") {
+          positions.push([i, SIZE - 1 - j]);
+        }
+
+        if (direction === "up") {
+          positions.push([j, i]);
+        }
+
+        if (direction === "down") {
+          positions.push([SIZE - 1 - j, i]);
+        }
+      }
+
+      const values = positions.map(
+        ([r, c]) => board[r][c]
+      );
+
+      const result = moveLine(values);
+
+      gained += result.gained;
+
+      positions.forEach(([r, c], k) => {
+        board[r][c] = result.line[k];
+      });
+    }
+
+    if (JSON.stringify(board) === before) {
+      previousState = null;
+      render();
+      return;
+    }
+
+    score += gained;
+    updateBest();
+
+    // Win immediately when 2048 is created.
+    if (board.some(row => row.includes(TARGET))) {
+
+      won = true;
+      active = false;
+
+      render();
+
+      showEnd(
+        "YOU WIN! 🎉",
+        "AMAZING! You reached 2048!<br>Final score: " +
+        score.toLocaleString(),
+        "PLAY AGAIN"
+      );
+
+      return;
+    }
+
+    randomTile();
+
+    $("message").textContent =
+      gained > 0
+        ? "🔥 NICE MERGE! +" + gained + " POINTS"
+        : "Keep going! Find your next merge.";
+
+    render();
+
+    if (!hasMoves()) {
+
+      active = false;
+
+      showEnd(
+        "GAME OVER!",
+        "No more possible moves!<br>Final score: " +
+        score.toLocaleString(),
+        "TRY AGAIN"
+      );
+    }
+  }
+
+  function hasMoves() {
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+
+        if (board[r][c] === 0) return true;
+
+        if (
+          c < SIZE - 1 &&
+          board[r][c] === board[r][c + 1]
+        ) return true;
+
+        if (
+          r < SIZE - 1 &&
+          board[r][c] === board[r + 1][c]
+        ) return true;
+      }
+    }
+
+    return false;
+  }
+
+  function startGame() {
+
+    board = emptyBoard();
+    score = 0;
+    active = true;
+    won = false;
+    previousState = null;
+
+    randomTile();
+    randomTile();
+
+    $("message").textContent =
+      "Game started! Reach 2048!";
+
+    $("overlay").classList.add("hidden");
+
+    render();
+  }
+
+  function showEnd(title, message, button) {
+
+    $("overlayTitle").textContent = title;
+    $("overlayText").innerHTML = message;
+    $("overlayButton").textContent = button;
+
+    $("overlay").classList.remove("hidden");
+
+    $("message").textContent = title;
+  }
+
+  function undo() {
+
+    if (!active || !previousState) return;
+
+    board = previousState.board.map(row => [...row]);
+    score = previousState.score;
+
+    previousState = null;
+
+    $("message").textContent =
+      "↶ Previous move restored!";
+
+    render();
+  }
+
+  function restart() {
+
+    active = false;
+    won = false;
+    previousState = null;
+
+    showEnd(
+      "READY?",
+      "Start a fresh round and reach 2048!",
+      "START GAME"
+    );
+
+    render();
+  }
+
+  // Keyboard controls for desktop.
+  document.addEventListener("keydown", e => {
+
+    const keys = {
+      ArrowLeft: "left",
+      ArrowRight: "right",
+      ArrowUp: "up",
+      ArrowDown: "down",
+      a: "left",
+      A: "left",
+      d: "right",
+      D: "right",
+      w: "up",
+      W: "up",
+      s: "down",
+      S: "down"
+    };
+
+    if (keys[e.key]) {
+      e.preventDefault();
+      move(keys[e.key]);
+    }
+  });
+
+  // Mobile swipe controls.
+  boardEl.addEventListener("pointerdown", e => {
+
+    if (e.pointerType === "mouse") return;
+
+    e.preventDefault();
+
+    touchStartX = e.clientX;
+    touchStartY = e.clientY;
+    activePointer = e.pointerId;
+
+    try {
+      boardEl.setPointerCapture(e.pointerId);
+    } catch (error) {}
+  });
+
+  boardEl.addEventListener("pointerup", e => {
+
+    if (e.pointerId !== activePointer) return;
+
+    e.preventDefault();
+
+    const dx = e.clientX - touchStartX;
+    const dy = e.clientY - touchStartY;
+
+    activePointer = null;
+
+    const threshold = 20;
+
+    if (
+      Math.max(Math.abs(dx), Math.abs(dy)) < threshold
+    ) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+      move(dx > 0 ? "right" : "left");
+    } else {
+      move(dy > 0 ? "down" : "up");
+    }
+  });
+
+  boardEl.addEventListener("pointercancel", () => {
+    activePointer = null;
+  });
+
+  boardEl.addEventListener("lostpointercapture", () => {
+    activePointer = null;
+  });
+
+  // Buttons.
+  $("overlayButton").addEventListener("click", startGame);
+  $("restart").addEventListener("click", restart);
+  $("undo").addEventListener("click", undo);
+
+  // Initial screen.
+  board = emptyBoard();
+  render();
+
+})();
+</script>
+
 </body>
-
 </html>
